@@ -99,23 +99,33 @@ export const loginUser = async (req, res) => {
   }
 };
 
-// @desc    Seed admin account if it does not exist
 export const seedAdmin = async () => {
   try {
-    const adminEmail = process.env.ADMIN_EMAIL || 'admin@school.com';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123';
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const adminPassword = process.env.ADMIN_PASSWORD;
 
-    const adminExists = await User.findOne({ email: adminEmail });
+    if (!adminEmail || !adminPassword) {
+      console.warn('WARNING: ADMIN_EMAIL or ADMIN_PASSWORD not specified in environment variables.');
+      if (process.env.NODE_ENV === 'production') {
+        console.error('CRITICAL ERROR: Predefined Admin seeding requires ADMIN_EMAIL and ADMIN_PASSWORD in production environment!');
+        return;
+      }
+    }
+
+    const email = adminEmail || 'admin@school.com';
+    const password = adminPassword || 'Admin@123';
+
+    const adminExists = await User.findOne({ email });
 
     if (!adminExists) {
       await User.create({
         name: 'School Admin',
-        email: adminEmail,
-        password: adminPassword,
+        email,
+        password,
         role: 'Admin',
         status: 'Active',
       });
-      console.log('Predefined Admin account seeded successfully.');
+      console.log(`Predefined Admin account (${email}) seeded successfully.`);
     }
   } catch (error) {
     console.error('Error seeding admin account:', error.message);

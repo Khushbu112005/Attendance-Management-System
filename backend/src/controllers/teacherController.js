@@ -53,6 +53,50 @@ export const updateTeacher = async (req, res) => {
   }
 };
 
+// @desc    Create a new teacher account
+// @route   POST /api/teachers
+// @access  Private (Admin Only)
+export const createTeacher = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+      return res.status(400).json({ message: 'All fields (name, email, password) are required' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
+    }
+
+    // Check if user already exists
+    const userExists = await User.findOne({ email });
+    if (userExists) {
+      return res.status(400).json({ message: 'Email is already registered' });
+    }
+
+    // Create teacher
+    const teacher = await User.create({
+      name,
+      email,
+      password,
+      role: 'Teacher',
+      status: 'Active',
+    });
+
+    return res.status(201).json({
+      _id: teacher._id,
+      name: teacher.name,
+      email: teacher.email,
+      role: teacher.role,
+      status: teacher.status,
+      message: 'Teacher account created successfully',
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Server error creating teacher' });
+  }
+};
+
 // @desc    Delete teacher
 // @route   DELETE /api/teachers/:id
 // @access  Private (Admin Only)

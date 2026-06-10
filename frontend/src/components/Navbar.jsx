@@ -88,7 +88,7 @@ const Navbar = ({ toggleSidebar }) => {
         {/* Quick User Avatar */}
         <div className="flex items-center gap-3 pl-3 border-l border-slate-200 dark:border-slate-800">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-500 to-indigo-500 text-white font-bold flex items-center justify-center shadow-md shadow-primary-500/10">
-            {user?.name?.charAt(0).toUpperCase()}
+            {(user?.name || 'User').charAt(0).toUpperCase()}
           </div>
           <div className="hidden xl:block">
             <p className="font-semibold text-sm text-slate-700 dark:text-slate-200 leading-tight">

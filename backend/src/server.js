@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import morgan from 'morgan';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import connectDB from './config/db.js';
 import { seedAdmin } from './controllers/authController.js';
 
@@ -36,10 +38,23 @@ app.use('/api/students', studentRoutes);
 app.use('/api/teachers', teacherRoutes);
 app.use('/api/attendance', attendanceRoutes);
 
-// Base route
-app.get('/', (req, res) => {
-  res.send('Attendance Management System API is running...');
-});
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Serve Static Assets in Production
+if (process.env.NODE_ENV === 'production') {
+  const frontendBuildPath = path.join(__dirname, '../../frontend/dist');
+  app.use(express.static(frontendBuildPath));
+  
+  app.get('*', (req, res) => {
+    res.sendFile(path.resolve(frontendBuildPath, 'index.html'));
+  });
+} else {
+  // Base route
+  app.get('/', (req, res) => {
+    res.send('Attendance Management System API is running...');
+  });
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {

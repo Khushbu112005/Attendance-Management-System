@@ -12,7 +12,10 @@ export const protect = async (req, res, next) => {
       token = req.headers.authorization.split(' ')[1];
 
       // Decode token
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecretkey123');
+      if (!process.env.JWT_SECRET) {
+        return res.status(500).json({ message: 'Internal Server Error: JWT_SECRET is missing' });
+      }
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
       // Get user from token
       req.user = await User.findById(decoded.id).select('-password');

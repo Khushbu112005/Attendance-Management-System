@@ -10,7 +10,8 @@ import {
   AlertTriangle,
   Mail,
   UserCheck,
-  ShieldAlert
+  ShieldAlert,
+  Plus
 } from 'lucide-react';
 import api from '../utils/api';
 import { TableSkeleton } from '../components/Skeleton';
@@ -75,8 +76,18 @@ const Teachers = () => {
     }
   };
 
-  // Edit Handlers
+  // Add/Edit Handlers
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
+
+  const handleAddClick = () => {
+    setCurrentTeacher(null);
+    reset({
+      name: '',
+      email: '',
+      password: '',
+    });
+    setIsFormOpen(true);
+  };
 
   const handleEditClick = (teacher) => {
     setCurrentTeacher(teacher);
@@ -89,12 +100,22 @@ const Teachers = () => {
 
   const onFormSubmit = async (data) => {
     try {
-      await api.put(`/teachers/${currentTeacher._id}`, data);
-      toast.success('Teacher details updated successfully');
+      if (currentTeacher) {
+        // Edit mode
+        await api.put(`/teachers/${currentTeacher._id}`, {
+          name: data.name,
+          email: data.email,
+        });
+        toast.success('Teacher details updated successfully');
+      } else {
+        // Add mode
+        await api.post('/teachers', data);
+        toast.success('Teacher account created successfully');
+      }
       setIsFormOpen(false);
       fetchTeachers();
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Error updating teacher details');
+      toast.error(error.response?.data?.message || 'Error saving teacher details');
     }
   };
 
@@ -119,17 +140,27 @@ const Teachers = () => {
 
       {/* Search Bar */}
       <div className="glass-panel p-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="relative w-full sm:w-80 shadow-sm rounded-xl">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-            <Search className="w-4 h-4" />
+        <div className="flex flex-col sm:flex-row gap-4 items-center w-full sm:w-auto">
+          <div className="relative w-full sm:w-80 shadow-sm rounded-xl">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <Search className="w-4 h-4" />
+            </div>
+            <input
+              type="text"
+              placeholder="Search by teacher name or email..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-slate-700 dark:text-white text-xs"
+            />
           </div>
-          <input
-            type="text"
-            placeholder="Search by teacher name or email..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-slate-700 dark:text-white text-xs"
-          />
+          
+          <button
+            onClick={handleAddClick}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 shadow-md shadow-primary-500/20 transition-all cursor-pointer"
+          >
+            <Plus className="w-4.5 h-4.5" />
+            <span>Add Teacher</span>
+          </button>
         </div>
         
         <span className="text-xs text-slate-400 dark:text-slate-500 font-semibold">
@@ -239,7 +270,7 @@ const Teachers = () => {
         </div>
       )}
 
-      {/* Edit Modal */}
+      {/* Add/Edit Modal */}
       {isFormOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm animate-fade-in">
           <div className="glass-panel w-full max-w-md p-6 sm:p-8 relative">
@@ -254,7 +285,7 @@ const Teachers = () => {
                 <UserCheck className="w-5 h-5" />
               </div>
               <h3 className="font-display font-bold text-lg text-slate-800 dark:text-white">
-                Edit Staff Profile
+                {currentTeacher ? 'Edit Staff Profile' : 'Add New Teacher'}
               </h3>
             </div>
 
@@ -289,6 +320,26 @@ const Teachers = () => {
                 {errors.email && <p className="mt-1 text-[11px] text-rose-500">{errors.email.message}</p>}
               </div>
 
+              {!currentTeacher && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    {...register('password', { 
+                      required: 'Password is required',
+                      minLength: {
+                        value: 6,
+                        message: 'Password must be at least 6 characters'
+                      }
+                    })}
+                    className="mt-1.5 block w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/30 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 text-slate-800 dark:text-white text-sm"
+                  />
+                  {errors.password && <p className="mt-1 text-[11px] text-rose-500">{errors.password.message}</p>}
+                </div>
+              )}
+
               <div className="flex gap-3 justify-end mt-6 pt-4 border-t border-slate-200/50 dark:border-slate-800/50">
                 <button
                   type="button"
@@ -301,7 +352,7 @@ const Teachers = () => {
                   type="submit"
                   className="px-4 py-2 text-xs font-bold text-white bg-primary-600 hover:bg-primary-700 rounded-lg shadow transition-all"
                 >
-                  Save Changes
+                  {currentTeacher ? 'Save Changes' : 'Create Account'}
                 </button>
               </div>
             </form>

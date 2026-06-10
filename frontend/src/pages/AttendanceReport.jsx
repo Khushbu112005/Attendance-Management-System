@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import api from '../utils/api';
 import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 
 const AttendanceReport = () => {
@@ -189,7 +189,7 @@ const AttendanceReport = () => {
         s.status.toUpperCase(),
       ]);
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: 72,
         head: [['Roll Number', 'Student Name', 'Student ID', 'Status']],
         body: tableRows,
